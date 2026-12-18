@@ -1,0 +1,85 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: dark;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  @apply bg-ink text-slate-200 font-sans antialiased;
+  background-image:
+    radial-gradient(900px 500px at 100% -10%, rgba(34, 211, 238, 0.09), transparent 60%),
+    radial-gradient(700px 400px at 0% 0%, rgba(52, 211, 153, 0.06), transparent 55%),
+    linear-gradient(180deg, #05080f 0%, #070c16 100%);
+  background-attachment: fixed;
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-track {
+  background: #070c16;
+}
+::-webkit-scrollbar-thumb {
+  background: #1c2b44;
+  border-radius: 8px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #29405f;
+}
+
+input,
+select,
+textarea {
+  @apply bg-panel2 border border-line rounded-lg px-3 py-2 text-sm text-slate-100 outline-none;
+}
+input:focus,
+select:focus,
+textarea:focus {
+  @apply border-accent/60 ring-2 ring-accent/20;
+}
+label {
+  @apply text-xs text-muted mb-1 block;
+}
+button {
+  @apply transition-all duration-150;
+}
+
+.mono {
+  font-family: "JetBrains Mono", monospace;
+  font-feature-settings: "tnum";
+}
+
+.card {
+  @apply bg-panel/80 border border-line rounded-xl;
+  backdrop-filter: blur(6px);
+}
+
+.hairline {
+  @apply border-line;
+}
+
+.table-row:hover {
+  @apply bg-white/[0.03];
+}
+
+.scan-line {
+  background: linear-gradient(90deg, transparent, rgba(34, 211, 238, 0.7), transparent);
+  animation: sweep 1.8s linear infinite;
+}
+@keyframes sweep {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(100%);
+  }
+}

@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>{{ title }}</title>
+<style>
+  @page { size: A4; margin: 14mm; }
+  * { box-sizing: border-box; }
+  body { font-family: "Noto Naskh Arabic", "Noto Sans Arabic", "DejaVu Sans", sans-serif; color: #10151f; font-size: 11.5px; line-height: 1.75; }
+  h1,h2,h3,h4 { margin: 0 0 8px; line-height: 1.35; }
+  h1 { font-size: 26px; color: #0b1a33; }
+  h2 { font-size: 17px; color: #0b3b6f; border-bottom: 2px solid #d6e2f0; padding-bottom: 4px; margin-top: 22px; }
+  h3 { font-size: 13.5px; color: #14263d; }
+  .cover { padding: 40px 24px; border: 1px solid #cfdcec; border-radius: 10px; background: linear-gradient(160deg,#f7fbff,#eef4fc); margin-bottom: 18px; }
+  .badge { display: inline-block; padding: 2px 9px; border-radius: 12px; font-size: 10px; font-weight: 700; color: #fff; }
+  .critical { background: #b3261e; } .high { background: #d9480f; } .medium { background: #b7791f; }
+  .low { background: #2f6f4f; } .info { background: #4a5568; }
+  table { width: 100%; border-collapse: collapse; margin: 8px 0 14px; font-size: 10.5px; }
+  th, td { border: 1px solid #d5dfea; padding: 6px 7px; text-align: right; vertical-align: top; }
+  th { background: #eef3f9; font-weight: 700; }
+  .muted { color: #5b6b80; }
+  .kpis { display: flex; gap: 8px; margin: 12px 0; }
+  .kpi { flex: 1; border: 1px solid #d5dfea; border-radius: 8px; padding: 10px; background: #fbfdff; text-align: center; }
+  .kpi .n { font-size: 22px; font-weight: 800; color: #0b3b6f; }
+  .kpi .l { font-size: 10px; color: #5b6b80; }
+  .finding { border: 1px solid #dde6f1; border-radius: 8px; padding: 10px 12px; margin: 10px 0; page-break-inside: avoid; }
+  .finding .head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  pre { background: #0f172a; color: #d6e4f5; padding: 9px; border-radius: 6px; white-space: pre-wrap; word-break: break-all; font-size: 9.5px; direction: ltr; text-align: left; }
+  .bar { height: 9px; background: #e8eef6; border-radius: 6px; overflow: hidden; margin: 3px 0 8px; }
+  .bar > span { display: block; height: 100%; }
+  footer { margin-top: 24px; border-top: 1px solid #d5dfea; padding-top: 8px; font-size: 9.5px; color: #5b6b80; }
+  .ltr { direction: ltr; text-align: left; unicode-bidi: embed; }
+</style>
+</head>
+<body>
+
+<div class="cover">
+  <div class="muted">CYBER NEXUS ENTERPRISE · v{{ version }}</div>
+  <h1>{{ title }}</h1>
+  <div style="font-size:13px;">{{ 'تقرير فني' if report_type == 'technical' else 'ملخص تنفيذي' }} — {{ project.name }} ({{ project.code }})</div>
+  <div class="muted" style="margin-top:6px;">
+    العميل: {{ client.name if client else '—' }} · تاريخ الإصدار: {{ generated_at }}
+  </div>
+  <div style="margin-top:10px;">
+    <span class="badge critical">حرج {{ counts.critical }}</span>
+    <span class="badge high">عالي {{ counts.high }}</span>
+    <span class="badge medium">متوسط {{ counts.medium }}</span>
+    <span class="badge low">منخفض {{ counts.low }}</span>
+    <span class="badge info">معلومات {{ counts.info }}</span>
+  </div>
+</div>
+
+<h2>1. الملخص التنفيذي</h2>
+<p>
+  أُجري تقييم أمني على مشروع «{{ project.name }}» المملوك لـ «{{ client.name if client else '—' }}».
+  شمل النطاق {{ assets|length }} أصلاً مصرّحاً به، وأسفر التقييم عن <strong>{{ total }}</strong> نتيجة،
+  منها <strong>{{ counts.critical }}</strong> حرجة و<strong>{{ counts.high }}</strong> عالية الخطورة،
+  مع مؤشر مخاطر إجمالي <strong>{{ risk_score }}/100</strong>.
+  النتائج مبنية على أدلة تقنية مسجّلة في هذا التقرير، وكل نتيجة مرتبطة بالأصل الذي ظهرت عليه.
+</p>
+
+<div class="kpis">
+  <div class="kpi"><div class="n">{{ total }}</div><div class="l">إجمالي النتائج</div></div>
+  <div class="kpi"><div class="n">{{ counts.critical }}</div><div class="l">حرجة</div></div>
+  <div class="kpi"><div class="n">{{ counts.high }}</div><div class="l">عالية</div></div>
+  <div class="kpi"><div class="n">{{ open_findings|length }}</div><div class="l">غير مُعالجة</div></div>
+  <div class="kpi"><div class="n">{{ risk_score }}</div><div class="l">مؤشر المخاطر</div></div>
+</div>
+
+<h2>2. نطاق التقييم والأصول</h2>
+<p class="muted">
+  لم يُفحص أي هدف خارج القائمة التالية. كل أصل يحمل مرجع تفويض موثّقاً من العميل.
+</p>
+<table>
+  <thead><tr><th>#</th><th>الأصل</th><th>النوع</th><th>البيئة</th><th>الأهمية</th><th>مرجع التفويض</th><th>النتائج</th></tr></thead>
+  <tbody>
+  {% for a in assets %}
+    <tr>
+      <td>{{ loop.index }}</td>
+      <td class="ltr">{{ a.value }}</td>
+      <td>{{ a.asset_type }}</td>
+      <td>{{ a.environment }}</td>
+      <td>{{ a.criticality }}</td>
+      <td class="ltr">{{ a.authorization_ref or '—' }}</td>
+      <td>{{ findings|selectattr('asset_id','equalto',a.id)|list|length }}</td>
+    </tr>
+  {% endfor %}
+  {% if not assets %}<tr><td colspan="7" class="muted">لا توجد أصول مسجلة</td></tr>{% endif %}
+  </tbody>
+</table>
+
+<h2>3. توزيع الخطورة</h2>
+{% set maxv = (counts.values()|list|max) or 1 %}
+{% for sev, label in [('critical','حرج'),('high','عالي'),('medium','متوسط'),('low','منخفض'),('info','معلومات')] %}
+  <div style="display:flex;align-items:center;gap:8px;">
+    <span style="width:60px;font-size:10.5px;">{{ label }}</span>
+    <div class="bar" style="flex:1;"><span style="width: {{ (counts[sev] / maxv * 100)|round(1) }}%; background:
+      {% if sev=='critical' %}#b3261e{% elif sev=='high' %}#d9480f{% elif sev=='medium' %}#b7791f{% elif sev=='low' %}#2f6f4f{% else %}#4a5568{% endif %};"></span></div>
+    <span style="width:30px;text-align:left;font-size:10.5px;">{{ counts[sev] }}</span>
+  </div>
+{% endfor %}
+
+<h2>4. النتائج التفصيلية</h2>
+{% for f in findings %}
+  {% set asset = assets|selectattr('id','equalto',f.asset_id)|list %}
+  <div class="finding">
+    <div class="head">
+      <h3>{{ loop.index }}. {{ f.title }}</h3>
+      <span class="badge {{ f.severity }}">{{ severity_label[f.severity] }}{% if f.cvss_score %} · {{ f.cvss_score }}{% endif %}</span>
+    </div>
+    <div class="muted" style="font-size:10px;">
+      التصنيف: {{ f.category }} ·
+      الأصل: <span class="ltr">{{ asset[0].value if asset else '—' }}</span> ·
+      الحالة: {{ f.status }}
+      {% if f.cve_id %} · <span class="ltr">{{ f.cve_id }}</span>{% endif %}
+      {% if f.cwe_id %} · <span class="ltr">{{ f.cwe_id }}</span>{% endif %}
+    </div>
+    {% if f.description %}<p>{{ f.description }}</p>{% endif %}
+    {% if f.evidence %}<pre>{{ f.evidence }}</pre>{% endif %}
+    {% if f.recommendation %}<p><strong>التوصية:</strong> {{ f.recommendation }}</p>{% endif %}
+  </div>
+{% endfor %}
+{% if not findings %}<p class="muted">لم تُرصد نتائج في هذا النطاق.</p>{% endif %}
+
+<h2>5. خطة المعالجة</h2>
+<table>
+  <thead><tr><th>الخطورة</th><th>الإطار الزمني الموصى به</th><th>الإجراء</th></tr></thead>
+  <tbody>
+    <tr><td><span class="badge critical">حرج</span></td><td>24-72 ساعة</td><td>معالجة فورية أو تعطيل الخدمة المتأثرة، وإبلاغ فريق الاستجابة.</td></tr>
+    <tr><td><span class="badge high">عالي</span></td><td>7 أيام</td><td>معالجة ضمن الدورة الحالية مع اختبار إعادة للتحقق.</td></tr>
+    <tr><td><span class="badge medium">متوسط</span></td><td>30 يوماً</td><td>جدولة ضمن خطة التحصين الربعية.</td></tr>
+    <tr><td><span class="badge low">منخفض</span></td><td>90 يوماً</td><td>تحسينات دفاعية وممارسات أفضل.</td></tr>
+  </tbody>
+</table>
+
+<h2>6. منهجية التقييم</h2>
+<p class="muted">
+  فحص قراءة فقط (Read-only) افتراضياً، مع احترام حدود النطاق المصرّح به، وتحديد معدل الطلبات (rate limiting)،
+  وتوثيق كامل لكل عملية في سجل التدقيق. الفحوصات النشطة لا تُجرى إلا بتفعيل صريح من المسؤول.
+  تُصنّف النتائج وفق CVSS 3.1 وتُربط بمعرّفات CVE/CWE حيث ينطبق.
+</p>
+
+<footer>
+  سري — مُعد لـ {{ client.name if client else '' }}. تم إنشاء هذا التقرير آلياً بواسطة {{ company }} v{{ version }} في {{ generated_at }}.
+  كل نتيجة مرتبطة بدليل تقني قابل لإعادة التحقق. إعادة الفحص تُنشئ تقريراً جديداً ولا تُعدّل هذا المستند.
+</footer>
+</body>
+</html>
