@@ -1,0 +1,10 @@
+node_modules
+.git
+__pycache__
+*.pyc
+backend/data
+backend/cybernexus.db*
+frontend/dist
+backend/app/static
+.env
+backups
